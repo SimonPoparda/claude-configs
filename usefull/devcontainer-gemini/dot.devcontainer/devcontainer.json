@@ -1,0 +1,56 @@
+{
+  "name": "Antigravity (Gemini) Dev Container",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "args": {
+      "TZ": "${localEnv:TZ:Europe/Warsaw}",
+      "GIT_DELTA_VERSION": "0.18.2",
+      "ZSH_IN_DOCKER_VERSION": "1.2.0"
+    }
+  },
+  "runArgs": [
+    "--cap-add=IPC_LOCK",
+    "--shm-size=2g"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "Google.google-antigravity",
+        "dbaeumer.vscode-eslint",
+        "esbenp.prettier-vscode",
+        "eamodio.gitlens"
+      ],
+      "settings": {
+        "editor.formatOnSave": true,
+        "editor.defaultFormatter": "esbenp.prettier-vscode",
+        "terminal.integrated.defaultProfile.linux": "zsh",
+        "terminal.integrated.profiles.linux": {
+          "bash": {
+            "path": "bash",
+            "icon": "terminal-bash"
+          },
+          "zsh": {
+            "path": "zsh"
+          }
+        }
+      }
+    }
+  },
+  "remoteUser": "node",
+  "mounts": [
+    "source=agy-bashhistory-${devcontainerId},target=/commandhistory,type=volume",
+    "source=antigravity-gemini-config,target=/home/node/.gemini,type=volume",
+    "source=antigravity-keyrings,target=/home/node/.local/share/keyrings,type=volume",
+    "source=${localEnv:HOME}/.agy-host-downloads,target=/home/node/host-downloads,type=bind,consistency=cached"
+  ],
+  "containerEnv": {
+    "NODE_OPTIONS": "--max-old-space-size=4096",
+    "POWERLEVEL9K_DISABLE_GITSTATUS": "true",
+    "AGY_CHROME_REMOTE_DEBUG_PORT": "9222"
+  },
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
+  "workspaceFolder": "/workspace",
+  "initializeCommand": "tr -d '\\r' < .devcontainer/scripts/init-host-downloads.sh | sh",
+  "postCreateCommand": "/usr/local/bin/init-antigravity.sh",
+  "postStartCommand": "/usr/local/bin/start-chrome-debug"
+}

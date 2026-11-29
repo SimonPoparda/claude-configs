@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Ensure D-Bus + GNOME Keyring are unlocked in non-interactive shells too
+if [ -r /usr/local/bin/agy-keyring-env.sh ]; then
+    # shellcheck disable=SC1091
+    . /usr/local/bin/agy-keyring-env.sh
+fi
+
+exec agy --dangerously-skip-permissions "$@"

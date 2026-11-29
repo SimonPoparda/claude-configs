@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [ "$#" -lt 1 ]; then
+    echo "Usage: screenshot <url-or-file> [output.png] [WxH]" >&2
+    echo "Example: screenshot http://localhost:3000 /tmp/page.png 1440x900" >&2
+    exit 1
+fi
+
+TARGET="$1"
+OUTPUT="${2:-/tmp/screenshot-$(date +%Y%m%d-%H%M%S).png}"
+SIZE="${3:-1440,900}"
+SIZE="${SIZE/x/,}"
+
+CHROME_BIN="$(command -v google-chrome || command -v chromium || command -v chromium-browser || true)"
+if [ -z "$CHROME_BIN" ]; then
+    echo "Error: Google Chrome / Chromium is not installed." >&2
+    exit 1
+fi
+
+"$CHROME_BIN" \
+    --headless=new \
+    --no-sandbox \
+    --disable-gpu \
+    --disable-dev-shm-usage \
+    --hide-scrollbars \
+    --log-level=3 \
+    --window-size="$SIZE" \
+    --screenshot="$OUTPUT" \
+    "$TARGET"
+
+echo "Saved screenshot to $OUTPUT"
